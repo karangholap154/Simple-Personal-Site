@@ -2,7 +2,16 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Skeleton } from "@/components/ui/skeleton";
-import { GitCommit, BookOpen, GraduationCap, Clock, ExternalLink, FolderGit2, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  GitCommit,
+  BookOpen,
+  GraduationCap,
+  Clock,
+  ExternalLink,
+  FolderGit2,
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
 interface CommitDetail {
@@ -27,67 +36,39 @@ interface SiteNowStatus {
   updated_at: string;
 }
 
-interface GitHubEventCommit {
+interface GitHubRepo {
+  name: string;
+}
+
+interface GitHubRepoCommit {
   sha?: string;
-  message?: string;
-}
-
-interface GitHubEventPayload {
-  commits?: GitHubEventCommit[];
-}
-
-interface GitHubPublicEvent {
-  type: string;
-  created_at?: string;
-  repo?: {
-    name?: string;
+  commit?: {
+    message?: string;
+    committer?: {
+      date?: string;
+    };
+    author?: {
+      date?: string;
+    };
   };
-  payload?: GitHubEventPayload;
 }
 
-// Fallback baseline commits if GitHub rate limits (403 Forbidden) on fresh browser sessions
-const INITIAL_BASELINE_COMMITS: CommitDetail[] = [
-  {
-    sha: "f5e37d7",
-    repoName: "gymos-api",
-    repoUrl: "https://github.com/karangholap154/gymos-api",
-    message: "Route root URL / to api_root view and allow testserver host in DEBUG",
-    relativeTime: "2 days ago",
-    dateStr: "2026-09-13T17:02:57Z",
-  },
-  {
-    sha: "fc46686",
-    repoName: "gymos-web",
-    repoUrl: "https://github.com/karangholap154/gymos-web",
-    message: "Configure gymos-web with API helper, env template, and GymOS dashboard layout",
-    relativeTime: "2 days ago",
-    dateStr: "2026-09-13T16:53:49Z",
-  },
-  {
-    sha: "c1f8a1d",
-    repoName: "gymos-api",
-    repoUrl: "https://github.com/karangholap154/gymos-api",
-    message: "Initial commit for gymos-api (DRF, CORS, health check, settings)",
-    relativeTime: "2 days ago",
-    dateStr: "2026-09-13T16:52:20Z",
-  },
-  {
-    sha: "b3c0fbe",
-    repoName: "gymos-web",
-    repoUrl: "https://github.com/karangholap154/gymos-web",
-    message: "Initial commit from Create Next App",
-    relativeTime: "2 days ago",
-    dateStr: "2026-09-13T16:50:44Z",
-  },
-  {
-    sha: "b38071f",
-    repoName: "pvt-web-razor",
-    repoUrl: "https://github.com/karangholap154/pvt-web-razor",
-    message: "Enhance NoteDetailsClient with new badges, icons, and improved styles",
-    relativeTime: "3 days ago",
-    dateStr: "2026-09-12T17:09:57Z",
-  },
-];
+interface CachedActivity {
+  commits: CommitDetail[];
+  timestamp: number;
+}
+
+interface ActivityData {
+  commits: CommitDetail[];
+  distinctRepos: string[];
+  repoSummaries: RepoSummary[];
+  latestTime: string | null;
+}
+
+const GITHUB_USERNAME = "karangholap154";
+const CACHE_KEY = "github_last_5_commits_cache_v6";
+const CACHE_TTL_MINUTES = 60;
+const FALLBACK_REPOS = ["Simple-Personal-Site", "gymos-web", "gymos-api"];
 
 // Clean and humanize raw git commit messages
 const cleanCommitMessage = (msg: string): string => {
@@ -98,6 +79,36 @@ const cleanCommitMessage = (msg: string): string => {
     clean = clean.charAt(0).toUpperCase() + clean.slice(1);
   }
   return clean;
+};
+
+const safeRelativeTime = (dateStr?: string, fallback = "recently"): string => {
+  if (!dateStr) return fallback;
+  const parsed = new Date(dateStr);
+  if (Number.isNaN(parsed.getTime())) return fallback;
+  return formatDistanceToNow(parsed, { addSuffix: true });
+};
+
+const readCachedCommits = (): CachedActivity | null => {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<CachedActivity>;
+    if (Array.isArray(parsed.commits) && typeof parsed.timestamp === "number") {
+      return { commits: parsed.commits, timestamp: parsed.timestamp };
+    }
+  } catch {
+    // Ignore storage read / JSON errors
+  }
+  return null;
+};
+
+const writeCachedCommits = (commits: CommitDetail[]) => {
+  try {
+    const payload: CachedActivity = { commits, timestamp: Date.now() };
+    localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignore storage quota errors
+  }
 };
 
 // Call Google Gemini API to summarize the last 5 commits grouped per repository
@@ -112,28 +123,25 @@ const fetchGeminiSummaries = async (commits: CommitDetail[]): Promise<RepoSummar
     reposMap.set(c.repoName, list);
   });
 
-  const ruleBasedFallback = (): RepoSummary[] => {
-    return Array.from(reposMap.entries()).map(([repoName, msgs]) => ({
+  const ruleBasedFallback = (): RepoSummary[] =>
+    Array.from(reposMap.entries()).map(([repoName, msgs]) => ({
       repoName,
-      summary: `Currently shipping updates to ${repoName}: ${msgs.slice(0, 2).join(", ")}`,
+      summary: `Shipping updates: ${msgs.slice(0, 2).join(", ")}`,
     }));
-  };
 
-  if (!apiKey) return ruleBasedFallback();
+  if (!apiKey || commits.length === 0) return ruleBasedFallback();
 
-  // Create a unique cache key based on the 5 commit SHAs
   const shaKey = `gemini_summary_${commits.map((c) => c.sha).join("_")}`;
 
   try {
-    // 1. Check LocalStorage cache first
     const cached = localStorage.getItem(shaKey);
     if (cached) {
-      const parsedCache = JSON.parse(cached);
+      const parsedCache: unknown = JSON.parse(cached);
       if (Array.isArray(parsedCache) && parsedCache.length > 0) {
-        return parsedCache;
+        return parsedCache as RepoSummary[];
       }
     }
-  } catch (err) {
+  } catch {
     // Ignore storage read errors
   }
 
@@ -149,7 +157,7 @@ For EACH repository present in the commits list, generate a friendly 1-sentence 
 Return ONLY a valid JSON array of objects with "repoName" and "summary" fields.
 Format:
 [
-  { "repoName": "repository-name", "summary": "Currently shipping updates to repository-name: summary of changes" }
+  { "repoName": "repository-name", "summary": "Summary of recent changes" }
 ]
 Do not include any conversational response or extra markdown formatting outside the JSON array.`;
 
@@ -166,29 +174,54 @@ Do not include any conversational response or extra markdown formatting outside 
 
     if (!res.ok) return ruleBasedFallback();
     const data = await res.json();
-    let rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+    let rawText: string = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
     rawText = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
 
-    const parsed: RepoSummary[] = JSON.parse(rawText);
+    const parsed: unknown = JSON.parse(rawText);
     if (Array.isArray(parsed) && parsed.length > 0) {
       try {
         localStorage.setItem(shaKey, JSON.stringify(parsed));
-      } catch (err) {
+      } catch {
         // Ignore quota errors
       }
-      return parsed;
+      return parsed as RepoSummary[];
     }
     return ruleBasedFallback();
-  } catch (err) {
+  } catch {
     return ruleBasedFallback();
   }
+};
+
+const buildActivityPayload = async (commits: CommitDetail[]): Promise<ActivityData> => {
+  if (commits.length === 0) {
+    return {
+      commits: [],
+      distinctRepos: [],
+      repoSummaries: [],
+      latestTime: null,
+    };
+  }
+
+  const liveCommits = commits.map((c) => ({
+    ...c,
+    relativeTime: safeRelativeTime(c.dateStr, c.relativeTime),
+  }));
+  const repoSummaries = await fetchGeminiSummaries(liveCommits);
+  const distinctRepos = Array.from(new Set(liveCommits.map((c) => c.repoName)));
+
+  return {
+    commits: liveCommits,
+    distinctRepos,
+    repoSummaries,
+    latestTime: liveCommits[0]?.relativeTime || "recently",
+  };
 };
 
 export const NowSection = () => {
   const [showCommits, setShowCommits] = useState(false);
 
-  // 1. Fetch Supabase Manual Status Override (Fallback)
-  const { data: dbStatus } = useQuery<SiteNowStatus | null>({
+  // 1. Fetch Supabase manual status (status_text, currently_learning, currently_reading)
+  const { data: dbStatus, isLoading: loadingStatus } = useQuery<SiteNowStatus | null>({
     queryKey: ["site-now-status"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -198,151 +231,108 @@ export const NowSection = () => {
         .limit(1)
         .maybeSingle();
       if (error) return null;
-      return data;
+      return data as SiteNowStatus | null;
     },
+    staleTime: 1000 * 60 * 10,
   });
 
-  // 2. Fetch Last 5 Public Commits Across Account (Dynamic Repository Discovery + Cache + Fallback Protection)
-  const { data: activityData, isLoading: loadingGithub } = useQuery({
-    queryKey: ["github-last-5-commits-activity-v4"],
+  // 2. Fetch recent public commits (top 3 pushed repos + 60m localStorage cache + stale fallback)
+  const { data: activityData, isLoading: loadingGithub } = useQuery<ActivityData>({
+    queryKey: ["github-last-5-commits-activity-v6"],
     queryFn: async () => {
-      const cacheKey = "github_last_5_commits_cache_v4";
-      let cachedCommits: CommitDetail[] | null = null;
+      const cached = readCachedCommits();
 
-      try {
-        const cachedStr = localStorage.getItem(cacheKey);
-        if (cachedStr) {
-          const cachedObj = JSON.parse(cachedStr);
-          if (cachedObj.commits && cachedObj.commits.length > 0) {
-            cachedCommits = cachedObj.commits;
-            const ageMinutes = (Date.now() - (cachedObj.timestamp || 0)) / (1000 * 60);
-            // If cache is fresh (< 15 mins), use it immediately with live relative times
-            if (ageMinutes < 15) {
-              const liveCommits = cachedCommits!.map((c) => ({
-                ...c,
-                relativeTime: c.dateStr
-                  ? formatDistanceToNow(new Date(c.dateStr), { addSuffix: true })
-                  : c.relativeTime,
-              }));
-              const repoSummaries = await fetchGeminiSummaries(liveCommits);
-              const distinctRepos = Array.from(new Set(liveCommits.map((c) => c.repoName)));
-              return {
-                commits: liveCommits,
-                distinctRepos,
-                repoSummaries,
-                latestTime: liveCommits[0]?.relativeTime || "recently",
-              };
-            }
-          }
+      if (cached && cached.commits.length > 0) {
+        const ageMinutes = (Date.now() - cached.timestamp) / (1000 * 60);
+        if (ageMinutes < CACHE_TTL_MINUTES) {
+          return buildActivityPayload(cached.commits);
         }
-      } catch (e) {
-        // Ignore storage read error
       }
 
-      const allCommits: CommitDetail[] = [];
+      const freshCommits: CommitDetail[] = [];
       let isRateLimited = false;
 
-      // Step A: Dynamically fetch user's most recently active repositories
-      let activeRepos: string[] = ["gymos-web", "gymos-api", "pvt-web-razor", "Simple-Personal-Site"];
+      // Step A: Discover the 3 most recently pushed public repositories
+      let targetRepos: string[] = FALLBACK_REPOS;
       try {
         const reposRes = await fetch(
-          "https://api.github.com/users/karangholap154/repos?sort=pushed&per_page=6"
+          `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=pushed&per_page=3`
         );
         if (reposRes.status === 403) {
           isRateLimited = true;
         } else if (reposRes.ok) {
-          const reposData = await reposRes.json();
+          const reposData = (await reposRes.json()) as GitHubRepo[];
           if (Array.isArray(reposData) && reposData.length > 0) {
-            activeRepos = reposData.map((r: { name: string }) => r.name);
+            targetRepos = reposData.map((r) => r.name).filter(Boolean);
           }
         }
-      } catch (err) {
-        // Use default fallback activeRepos
+      } catch {
+        // Fall back to known active repos
       }
 
-      // Step B: Fetch recent commits for top active repositories
+      // Step B: Fetch recent commits for those repos (note: /events/public dropped payload.commits in Oct 2025)
       if (!isRateLimited) {
-        const targetRepos = activeRepos.slice(0, 4);
-        const commitPromises = targetRepos.map(async (repoName) => {
-          try {
+        const settled = await Promise.allSettled(
+          targetRepos.slice(0, 3).map(async (repoName): Promise<CommitDetail[]> => {
             const repoRes = await fetch(
-              `https://api.github.com/repos/karangholap154/${repoName}/commits?per_page=3`
+              `https://api.github.com/repos/${GITHUB_USERNAME}/${repoName}/commits?per_page=3`
             );
-            if (repoRes.status === 403) {
-              isRateLimited = true;
-              return [];
-            }
-            if (repoRes.ok) {
-              const commitsList = await repoRes.json();
-              return (Array.isArray(commitsList) ? commitsList : []).map((c: any) => {
-                const rawMsg = c.commit?.message || "";
+            if (!repoRes.ok) return [];
+            const commitsList = (await repoRes.json()) as GitHubRepoCommit[];
+            if (!Array.isArray(commitsList)) return [];
+
+            return commitsList
+              .map((c): CommitDetail | null => {
+                const message = cleanCommitMessage(c.commit?.message || "");
+                if (!message) return null;
                 const dateStr = c.commit?.committer?.date || c.commit?.author?.date || "";
                 return {
-                  sha: c.sha?.slice(0, 7) || Math.random().toString().slice(2, 9),
+                  sha: c.sha?.slice(0, 7) || "commit",
                   repoName,
-                  repoUrl: `https://github.com/karangholap154/${repoName}`,
-                  message: cleanCommitMessage(rawMsg),
+                  repoUrl: `https://github.com/${GITHUB_USERNAME}/${repoName}`,
+                  message,
                   dateStr,
-                  relativeTime: dateStr
-                    ? formatDistanceToNow(new Date(dateStr), { addSuffix: true })
-                    : "recently",
-                } as CommitDetail;
-              });
-            }
-          } catch (err) {
-            // continue
-          }
-          return [];
-        });
+                  relativeTime: safeRelativeTime(dateStr),
+                };
+              })
+              .filter((item): item is CommitDetail => item !== null);
+          })
+        );
 
-        const settled = await Promise.allSettled(commitPromises);
         settled.forEach((result) => {
-          if (result.status === "fulfilled" && Array.isArray(result.value)) {
-            allCommits.push(...result.value);
+          if (result.status === "fulfilled") {
+            freshCommits.push(...result.value);
           }
         });
       }
 
-      // Step C: Fallback shield (Use cached or baseline if rate limited or empty)
-      let finalCommits = allCommits;
-
-      if (finalCommits.length === 0) {
-        finalCommits = cachedCommits || INITIAL_BASELINE_COMMITS;
-      } else {
-        // Sort collected candidate commits by newest date first
-        finalCommits.sort(
+      if (freshCommits.length > 0) {
+        freshCommits.sort(
           (a, b) => new Date(b.dateStr).getTime() - new Date(a.dateStr).getTime()
         );
-        finalCommits = finalCommits.slice(0, 5);
-
-        // Save fresh commits to LocalStorage cache
-        try {
-          localStorage.setItem(
-            cacheKey,
-            JSON.stringify({ commits: finalCommits, timestamp: Date.now() })
-          );
-        } catch (e) {
-          // ignore quota error
-        }
+        const topFive = freshCommits.slice(0, 5);
+        writeCachedCommits(topFive);
+        return buildActivityPayload(topFive);
       }
 
-      // Call Gemini AI for per-repository natural language summaries
-      const repoSummaries = await fetchGeminiSummaries(finalCommits);
+      // If rate-limited (403) or empty, reuse stale cache if we have real commits
+      if (cached && cached.commits.length > 0) {
+        return buildActivityPayload(cached.commits);
+      }
 
-      // Count distinct repos involved in the 5 commits
-      const distinctRepos = Array.from(new Set(finalCommits.map((c) => c.repoName)));
-
-      return {
-        commits: finalCommits,
-        distinctRepos,
-        repoSummaries,
-        latestTime: finalCommits[0]?.relativeTime || "recently",
-      };
+      // Otherwise return empty so the real Supabase dbStatus.status_text renders
+      return buildActivityPayload([]);
     },
-    staleTime: 1000 * 60 * 15, // Cache in memory for 15 mins
-    gcTime: 1000 * 60 * 60, // Garbage collection time: 1 hour
-    retry: 1,
+    staleTime: 1000 * 60 * CACHE_TTL_MINUTES,
+    gcTime: 1000 * 60 * 60 * 2,
+    retry: false,
   });
+
+  const isLoading = loadingGithub && loadingStatus;
+  const hasCommits = Boolean(activityData && activityData.commits.length > 0);
+  const headerTime =
+    activityData?.latestTime ||
+    (dbStatus?.updated_at ? safeRelativeTime(dbStatus.updated_at, "Updated recently") : "Updated recently");
 
   return (
     <section className="py-6">
@@ -360,19 +350,19 @@ export const NowSection = () => {
           </div>
           <span className="text-xs text-muted-foreground font-mono flex items-center gap-1">
             <Clock size={12} />
-            {activityData?.latestTime || "Updated recently"}
+            {headerTime}
           </span>
         </div>
 
         {/* Dynamic Activity Content */}
-        {loadingGithub ? (
+        {isLoading ? (
           <div className="space-y-2 py-2">
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-4 w-1/2" />
           </div>
         ) : (
           <div className="space-y-3">
-            {activityData && activityData.commits.length > 0 ? (
+            {hasCommits && activityData ? (
               <>
                 {/* Direct Summaries per Repo */}
                 <div className="space-y-2">
@@ -398,7 +388,7 @@ export const NowSection = () => {
                     <span className="flex items-center gap-1.5">
                       <GitCommit size={13} className="text-muted-foreground group-hover:text-primary transition-colors" />
                       <span>
-                        Last 5 Commits ({activityData.distinctRepos.length} project{activityData.distinctRepos.length > 1 ? "s" : ""})
+                        Last {activityData.commits.length} Commit{activityData.commits.length > 1 ? "s" : ""} ({activityData.distinctRepos.length} project{activityData.distinctRepos.length > 1 ? "s" : ""})
                       </span>
                     </span>
                     <span className="flex items-center gap-1 text-[11px] font-mono text-muted-foreground group-hover:text-primary transition-colors">
@@ -450,24 +440,28 @@ export const NowSection = () => {
                 </div>
               </>
             ) : (
-              /* Fallback Scenario */
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  {dbStatus?.status_text || "Building & refining full-stack web products with React, TypeScript, and Supabase."}
+                  {dbStatus?.status_text ||
+                    "Building & refining full-stack web products with React, TypeScript, and Supabase."}
                 </p>
 
                 {(dbStatus?.currently_learning || dbStatus?.currently_reading) && (
-                  <div className="flex flex-wrap gap-3 pt-1 text-xs">
-                    {dbStatus?.currently_learning && (
+                  <div className="flex flex-wrap gap-2.5 pt-2 border-t border-border/40 text-xs">
+                    {dbStatus.currently_learning && (
                       <div className="flex items-center gap-1.5 text-muted-foreground bg-secondary/60 px-2.5 py-1 rounded-md border border-border/40">
-                        <GraduationCap size={14} className="text-primary" />
-                        <span>Learning: <strong className="text-foreground font-medium">{dbStatus.currently_learning}</strong></span>
+                        <GraduationCap size={14} className="text-primary shrink-0" />
+                        <span>
+                          Learning: <strong className="text-foreground font-medium">{dbStatus.currently_learning}</strong>
+                        </span>
                       </div>
                     )}
-                    {dbStatus?.currently_reading && (
+                    {dbStatus.currently_reading && (
                       <div className="flex items-center gap-1.5 text-muted-foreground bg-secondary/60 px-2.5 py-1 rounded-md border border-border/40">
-                        <BookOpen size={14} className="text-primary" />
-                        <span>Reading: <strong className="text-foreground font-medium">{dbStatus.currently_reading}</strong></span>
+                        <BookOpen size={14} className="text-primary shrink-0" />
+                        <span>
+                          Reading: <strong className="text-foreground font-medium">{dbStatus.currently_reading}</strong>
+                        </span>
                       </div>
                     )}
                   </div>
