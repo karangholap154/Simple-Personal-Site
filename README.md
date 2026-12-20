@@ -5,7 +5,7 @@ Personal portfolio website for **Karan Gholap** ([karangholap.com](https://karan
 ## Features
 
 - **Home** — Introduction, live "Now" activity section, skills overview, featured projects preview, and quick contact actions
-- **Projects** — Categorized web and mobile projects fetched from Supabase with deep-linked case study drawer (`?project=<slug>`)
+- **Projects** — Categorized web and mobile projects fetched from Supabase with direct live links
 - **Resume** — Education, experience, certifications, and PDF download managed from Supabase
 - **Private Academy** — Dedicated overview page for Private Academy Engineering
 - **Gallery** — Casual photography gallery with masonry grid, lazy loading, keyboard/touch lightbox, and shareable deep links (`?photo=<name>`)

@@ -1,7 +1,7 @@
 import { type LucideIcon } from "lucide-react";
 import { 
   Atom, Globe, FileCode, Palette, Component,
-  Server, Zap, FlaskConical,
+  Server, Zap, FlaskConical, Layers,
   DatabaseZap, Leaf, CloudCog,
   GitBranch, Github, Figma, Ticket, Cloud, Rocket, Terminal, Send, PenTool
 } from "lucide-react";
@@ -28,6 +28,7 @@ export const ALL_SKILLS: SkillItem[] = [
   { name: "Node.js", category: "Backend", icon: Server },
   { name: "Express.js", category: "Backend", icon: Zap },
   { name: "Python", category: "Backend", icon: FileCode },
+  { name: "Django", category: "Backend", icon: Layers },
   { name: "Flask", category: "Backend", icon: FlaskConical },
 
   // Database

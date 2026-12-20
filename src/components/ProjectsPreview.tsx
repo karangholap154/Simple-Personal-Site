@@ -5,7 +5,6 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProjectItem } from "@/pages/Projects";
-import { slugify } from "@/lib/utils";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -86,36 +85,52 @@ const ProjectsPreview = () => {
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
         >
-          {featuredProjects?.map((project) => (
-            <motion.div key={project.title} variants={projectVariants}>
-              <Link
-                to={`/projects?project=${slugify(project.title)}`}
-                className="block p-4 sm:p-5 bg-secondary/50 rounded-lg hover:bg-secondary transition-colors group overflow-hidden border border-transparent hover:border-border/60"
-              >
-                <div className="flex flex-col w-full min-w-0">
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="font-medium text-foreground group-hover:text-primary transition-colors flex items-center gap-1.5 min-w-0">
-                      <span className="truncate">{project.title}</span>
-                    </h3>
-                    <ArrowUpRight size={15} className="text-muted-foreground opacity-60 group-hover:opacity-100 group-hover:text-primary transition-all shrink-0 mt-0.5" />
-                  </div>
-                  <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed break-words">
-                    {project.description}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 mt-3 pt-0.5">
-                    {project.tech.map((t) => (
-                      <span
-                        key={t}
-                        className="text-xs px-2 py-0.5 bg-background rounded text-muted-foreground border border-border/50 shrink-0"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
+          {featuredProjects?.map((project) => {
+            const cardClassName =
+              "block p-4 sm:p-5 bg-secondary/50 rounded-lg hover:bg-secondary transition-colors group overflow-hidden border border-transparent hover:border-border/60";
+            const cardContent = (
+              <div className="flex flex-col w-full min-w-0">
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="font-medium text-foreground group-hover:text-primary transition-colors flex items-center gap-1.5 min-w-0">
+                    <span className="truncate">{project.title}</span>
+                  </h3>
+                  <ArrowUpRight size={15} className="text-muted-foreground opacity-60 group-hover:opacity-100 group-hover:text-primary transition-all shrink-0 mt-0.5" />
                 </div>
-              </Link>
-            </motion.div>
-          ))}
+                <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed break-words">
+                  {project.description}
+                </p>
+                <div className="flex flex-wrap gap-1.5 mt-3 pt-0.5">
+                  {project.tech.map((t) => (
+                    <span
+                      key={t}
+                      className="text-xs px-2 py-0.5 bg-background rounded text-muted-foreground border border-border/50 shrink-0"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            );
+
+            return (
+              <motion.div key={project.title} variants={projectVariants}>
+                {project.link ? (
+                  <a
+                    href={project.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cardClassName}
+                  >
+                    {cardContent}
+                  </a>
+                ) : (
+                  <Link to="/projects" className={cardClassName}>
+                    {cardContent}
+                  </Link>
+                )}
+              </motion.div>
+            );
+          })}
         </motion.div>
       )}
     </section>
