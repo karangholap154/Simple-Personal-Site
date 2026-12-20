@@ -298,6 +298,26 @@ const Admin = () => {
   const [techInput, setTechInput] = useState("");
   const [outcomeInput, setOutcomeInput] = useState("");
 
+  const emptyProjectForm: Partial<ProjectItem> = {
+    title: "",
+    description: "",
+    role: "",
+    outcomes: [],
+    tech: [],
+    link: "",
+    type: "web",
+    featured: false,
+    order: 0,
+  };
+
+  const resetProjectForm = () => {
+    setProjectForm(emptyProjectForm);
+    setTechInput("");
+    setOutcomeInput("");
+    setEditingProjectId(null);
+    setShowProjectForm(false);
+  };
+
   const handleSaveProject = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -329,21 +349,7 @@ const Admin = () => {
       }
 
       // Reset
-      setProjectForm({
-        title: "",
-        description: "",
-        role: "",
-        outcomes: [],
-        tech: [],
-        link: "",
-        type: "web",
-        featured: false,
-        order: 0,
-      });
-      setTechInput("");
-      setOutcomeInput("");
-      setEditingProjectId(null);
-      setShowProjectForm(false);
+      resetProjectForm();
       queryClient.invalidateQueries({ queryKey: ["admin-projects"] });
       queryClient.invalidateQueries({ queryKey: ["projects"] });
     } catch (err: unknown) {
@@ -375,6 +381,12 @@ const Admin = () => {
   const [editingEduId, setEditingEduId] = useState<string | null>(null);
   const [showEduForm, setShowEduForm] = useState(false);
 
+  const resetEduForm = () => {
+    setEduForm({ degree: "", institution: "", duration: "", order: 0 });
+    setEditingEduId(null);
+    setShowEduForm(false);
+  };
+
   const handleSaveEdu = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -385,9 +397,7 @@ const Admin = () => {
         const { error } = await supabase.from("education").insert([eduForm]);
         if (error) throw error;
       }
-      setEduForm({ degree: "", institution: "", duration: "", order: 0 });
-      setEditingEduId(null);
-      setShowEduForm(false);
+      resetEduForm();
       queryClient.invalidateQueries({ queryKey: ["admin-education"] });
       queryClient.invalidateQueries({ queryKey: ["education"] });
       toast({ title: "Education entry saved." });
@@ -399,15 +409,29 @@ const Admin = () => {
 
   const handleDeleteEdu = async (id: string) => {
     if (!confirm("Delete this education entry?")) return;
-    await supabase.from("education").delete().eq("id", id);
-    queryClient.invalidateQueries({ queryKey: ["admin-education"] });
-    queryClient.invalidateQueries({ queryKey: ["education"] });
+    try {
+      const { error } = await supabase.from("education").delete().eq("id", id);
+      if (error) throw error;
+      toast({ title: "Education entry deleted." });
+      queryClient.invalidateQueries({ queryKey: ["admin-education"] });
+      queryClient.invalidateQueries({ queryKey: ["education"] });
+    } catch (err: unknown) {
+      const errorMsg = err instanceof Error ? err.message : String(err);
+      toast({ title: "Failed to delete education entry", description: errorMsg, variant: "destructive" });
+    }
   };
 
   const [expForm, setExpForm] = useState({ role: "", company: "", duration: "", highlights: [] as string[], order: 0 });
   const [editingExpId, setEditingExpId] = useState<string | null>(null);
   const [showExpForm, setShowExpForm] = useState(false);
   const [highlightInput, setHighlightInput] = useState("");
+
+  const resetExpForm = () => {
+    setExpForm({ role: "", company: "", duration: "", highlights: [], order: 0 });
+    setEditingExpId(null);
+    setShowExpForm(false);
+    setHighlightInput("");
+  };
 
   const handleSaveExp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -419,10 +443,7 @@ const Admin = () => {
         const { error } = await supabase.from("experience").insert([expForm]);
         if (error) throw error;
       }
-      setExpForm({ role: "", company: "", duration: "", highlights: [], order: 0 });
-      setEditingExpId(null);
-      setShowExpForm(false);
-      setHighlightInput("");
+      resetExpForm();
       queryClient.invalidateQueries({ queryKey: ["admin-experience"] });
       queryClient.invalidateQueries({ queryKey: ["experience"] });
       toast({ title: "Experience entry saved." });
@@ -434,14 +455,27 @@ const Admin = () => {
 
   const handleDeleteExp = async (id: string) => {
     if (!confirm("Delete this experience entry?")) return;
-    await supabase.from("experience").delete().eq("id", id);
-    queryClient.invalidateQueries({ queryKey: ["admin-experience"] });
-    queryClient.invalidateQueries({ queryKey: ["experience"] });
+    try {
+      const { error } = await supabase.from("experience").delete().eq("id", id);
+      if (error) throw error;
+      toast({ title: "Experience entry deleted." });
+      queryClient.invalidateQueries({ queryKey: ["admin-experience"] });
+      queryClient.invalidateQueries({ queryKey: ["experience"] });
+    } catch (err: unknown) {
+      const errorMsg = err instanceof Error ? err.message : String(err);
+      toast({ title: "Failed to delete experience entry", description: errorMsg, variant: "destructive" });
+    }
   };
 
   const [certForm, setCertForm] = useState({ name: "", order: 0 });
   const [editingCertId, setEditingCertId] = useState<string | null>(null);
   const [showCertForm, setShowCertForm] = useState(false);
+
+  const resetCertForm = () => {
+    setCertForm({ name: "", order: 0 });
+    setEditingCertId(null);
+    setShowCertForm(false);
+  };
 
   const handleSaveCert = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -453,9 +487,7 @@ const Admin = () => {
         const { error } = await supabase.from("certifications").insert([certForm]);
         if (error) throw error;
       }
-      setCertForm({ name: "", order: 0 });
-      setEditingCertId(null);
-      setShowCertForm(false);
+      resetCertForm();
       queryClient.invalidateQueries({ queryKey: ["admin-certifications"] });
       queryClient.invalidateQueries({ queryKey: ["certifications"] });
       toast({ title: "Certification entry saved." });
@@ -467,15 +499,22 @@ const Admin = () => {
 
   const handleDeleteCert = async (id: string) => {
     if (!confirm("Delete this certification?")) return;
-    await supabase.from("certifications").delete().eq("id", id);
-    queryClient.invalidateQueries({ queryKey: ["admin-certifications"] });
-    queryClient.invalidateQueries({ queryKey: ["certifications"] });
+    try {
+      const { error } = await supabase.from("certifications").delete().eq("id", id);
+      if (error) throw error;
+      toast({ title: "Certification deleted." });
+      queryClient.invalidateQueries({ queryKey: ["admin-certifications"] });
+      queryClient.invalidateQueries({ queryKey: ["certifications"] });
+    } catch (err: unknown) {
+      const errorMsg = err instanceof Error ? err.message : String(err);
+      toast({ title: "Failed to delete certification", description: errorMsg, variant: "destructive" });
+    }
   };
 
   // Resume PDF Direct File Uploader
   const [selectedPdfFile, setSelectedPdfFile] = useState<File | null>(null);
   const [uploadingPdf, setUploadingPdf] = useState(false);
-  const [activePdfUrl, setActivePdfUrl] = useState<string>("/resume.pdf");
+  const [activePdfUrl, setActivePdfUrl] = useState<string | null>(null);
 
   useQuery({
     queryKey: ["admin-resume-pdf-url"],
@@ -486,17 +525,19 @@ const Admin = () => {
           .select("value")
           .eq("key", "resume_pdf_url")
           .maybeSingle();
-        const val = data?.value || "/resume.pdf";
+        const val = data?.value || null;
         setActivePdfUrl(val);
         return val;
       } catch {
-        return "/resume.pdf";
+        setActivePdfUrl(null);
+        return null;
       }
     },
   });
 
-  const handleUploadPdf = async (e: React.FormEvent) => {
+  const handleUploadPdf = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
     if (!selectedPdfFile) {
       toast({ title: "Please select a PDF file to upload", variant: "destructive" });
       return;
@@ -504,14 +545,7 @@ const Admin = () => {
 
     setUploadingPdf(true);
     try {
-      // 1. Fetch and remove all previous resume files from 'resumes' bucket
-      const { data: existingFiles } = await supabase.storage.from("resumes").list();
-      if (existingFiles && existingFiles.length > 0) {
-        const filesToRemove = existingFiles.map((f) => f.name);
-        await supabase.storage.from("resumes").remove(filesToRemove);
-      }
-
-      // 2. Upload the new resume PDF file
+      // 1. Upload the new resume PDF file first so a failed upload never wipes the live resume
       const fileName = "Karan_Gholap_Resume.pdf";
       const { error: uploadError } = await supabase.storage
         .from("resumes")
@@ -521,7 +555,7 @@ const Admin = () => {
         throw new Error(`Storage upload failed: ${uploadError.message}. Make sure 'resumes' storage bucket is created in Supabase.`);
       }
 
-      // 3. Obtain public URL with cache-busting timestamp
+      // 2. Obtain public URL with cache-busting timestamp and persist setting
       const { data: publicUrlData } = supabase.storage
         .from("resumes")
         .getPublicUrl(fileName);
@@ -534,11 +568,23 @@ const Admin = () => {
       });
       if (error) throw error;
 
+      // 3. Best-effort cleanup of any stale resume files after the new one is safely live
+      try {
+        const { data: existingFiles } = await supabase.storage.from("resumes").list();
+        const staleFiles = existingFiles?.filter((f) => f.name !== fileName).map((f) => f.name) ?? [];
+        if (staleFiles.length > 0) {
+          await supabase.storage.from("resumes").remove(staleFiles);
+        }
+      } catch {
+        // Non-fatal: the new resume is already uploaded and active
+      }
+
       setActivePdfUrl(finalUrl);
       setSelectedPdfFile(null);
+      form.reset();
       queryClient.invalidateQueries({ queryKey: ["admin-resume-pdf-url"] });
       queryClient.invalidateQueries({ queryKey: ["resume-pdf-url"] });
-      toast({ title: "Resume updated! Old resume removed from storage." });
+      toast({ title: "Resume PDF updated successfully!" });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       toast({ title: "Upload Failed", description: msg, variant: "destructive" });
@@ -781,7 +827,14 @@ const Admin = () => {
                   <Briefcase className="h-5 w-5 text-muted-foreground" /> Projects Portfolio
                 </h2>
                 {!showProjectForm && (
-                  <Button size="sm" onClick={() => setShowProjectForm(true)} className="flex items-center gap-1">
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      resetProjectForm();
+                      setShowProjectForm(true);
+                    }}
+                    className="flex items-center gap-1"
+                  >
                     <Plus className="h-4 w-4" /> Add Project
                   </Button>
                 )}
@@ -791,10 +844,7 @@ const Admin = () => {
                 <form onSubmit={handleSaveProject} className="p-6 bg-secondary/20 border border-border rounded-lg space-y-4 relative">
                   <button 
                     type="button" 
-                    onClick={() => {
-                      setShowProjectForm(false);
-                      setEditingProjectId(null);
-                    }}
+                    onClick={resetProjectForm}
                     className="absolute top-4 right-4 text-muted-foreground hover:text-foreground cursor-pointer"
                   >
                     <X className="h-5 w-5" />
@@ -972,10 +1022,7 @@ const Admin = () => {
                     <Button 
                       type="button" 
                       variant="outline" 
-                      onClick={() => {
-                        setShowProjectForm(false);
-                        setEditingProjectId(null);
-                      }}
+                      onClick={resetProjectForm}
                     >
                       Cancel
                     </Button>
@@ -1111,7 +1158,14 @@ const Admin = () => {
                   <div className="flex justify-between items-center gap-2">
                     <h3 className="font-semibold text-sm">Manage Education History</h3>
                     {!showEduForm && (
-                      <Button size="sm" className="h-8 text-xs flex items-center gap-1 shrink-0" onClick={() => setShowEduForm(true)}>
+                      <Button
+                        size="sm"
+                        className="h-8 text-xs flex items-center gap-1 shrink-0"
+                        onClick={() => {
+                          resetEduForm();
+                          setShowEduForm(true);
+                        }}
+                      >
                         <PlusCircle className="h-3.5 w-3.5" /> Add Entry
                       </Button>
                     )}
@@ -1119,7 +1173,7 @@ const Admin = () => {
 
                   {showEduForm && (
                     <form onSubmit={handleSaveEdu} className="p-4 bg-secondary/20 border border-border rounded-lg space-y-3 relative">
-                      <button type="button" onClick={() => { setShowEduForm(false); setEditingEduId(null); }} className="absolute top-3 right-3 text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>
+                      <button type="button" onClick={resetEduForm} className="absolute top-3 right-3 text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">Degree</label>
@@ -1141,7 +1195,7 @@ const Admin = () => {
                         </div>
                       </div>
                       <div className="flex gap-2 justify-end pt-1">
-                        <Button type="button" variant="outline" size="sm" onClick={() => { setShowEduForm(false); setEditingEduId(null); }}>Cancel</Button>
+                        <Button type="button" variant="outline" size="sm" onClick={resetEduForm}>Cancel</Button>
                         <Button type="submit" size="sm">{editingEduId ? "Update" : "Add"}</Button>
                       </div>
                     </form>
@@ -1172,7 +1226,14 @@ const Admin = () => {
                   <div className="flex justify-between items-center gap-2">
                     <h3 className="font-semibold text-sm">Manage Experience</h3>
                     {!showExpForm && (
-                      <Button size="sm" className="h-8 text-xs flex items-center gap-1 shrink-0" onClick={() => setShowExpForm(true)}>
+                      <Button
+                        size="sm"
+                        className="h-8 text-xs flex items-center gap-1 shrink-0"
+                        onClick={() => {
+                          resetExpForm();
+                          setShowExpForm(true);
+                        }}
+                      >
                         <PlusCircle className="h-3.5 w-3.5" /> Add Job
                       </Button>
                     )}
@@ -1180,7 +1241,7 @@ const Admin = () => {
 
                   {showExpForm && (
                     <form onSubmit={handleSaveExp} className="p-4 bg-secondary/20 border border-border rounded-lg space-y-3 relative">
-                      <button type="button" onClick={() => { setShowExpForm(false); setEditingExpId(null); }} className="absolute top-3 right-3 text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>
+                      <button type="button" onClick={resetExpForm} className="absolute top-3 right-3 text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">Role / Job Title</label>
@@ -1244,7 +1305,7 @@ const Admin = () => {
                       </div>
 
                       <div className="flex gap-2 justify-end pt-1">
-                        <Button type="button" variant="outline" size="sm" onClick={() => { setShowExpForm(false); setEditingExpId(null); }}>Cancel</Button>
+                        <Button type="button" variant="outline" size="sm" onClick={resetExpForm}>Cancel</Button>
                         <Button type="submit" size="sm">{editingExpId ? "Update" : "Add"}</Button>
                       </div>
                     </form>
@@ -1275,7 +1336,14 @@ const Admin = () => {
                   <div className="flex justify-between items-center gap-2">
                     <h3 className="font-semibold text-sm">Manage Certifications</h3>
                     {!showCertForm && (
-                      <Button size="sm" className="h-8 text-xs flex items-center gap-1 shrink-0" onClick={() => setShowCertForm(true)}>
+                      <Button
+                        size="sm"
+                        className="h-8 text-xs flex items-center gap-1 shrink-0"
+                        onClick={() => {
+                          resetCertForm();
+                          setShowCertForm(true);
+                        }}
+                      >
                         <PlusCircle className="h-3.5 w-3.5" /> Add Certificate
                       </Button>
                     )}
@@ -1283,7 +1351,7 @@ const Admin = () => {
 
                   {showCertForm && (
                     <form onSubmit={handleSaveCert} className="p-4 bg-secondary/20 border border-border rounded-lg space-y-3 relative">
-                      <button type="button" onClick={() => { setShowCertForm(false); setEditingCertId(null); }} className="absolute top-3 right-3 text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>
+                      <button type="button" onClick={resetCertForm} className="absolute top-3 right-3 text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">Certification Name</label>
@@ -1295,7 +1363,7 @@ const Admin = () => {
                         </div>
                       </div>
                       <div className="flex gap-2 justify-end pt-1">
-                        <Button type="button" variant="outline" size="sm" onClick={() => { setShowCertForm(false); setEditingCertId(null); }}>Cancel</Button>
+                        <Button type="button" variant="outline" size="sm" onClick={resetCertForm}>Cancel</Button>
                         <Button type="submit" size="sm">{editingCertId ? "Update" : "Add"}</Button>
                       </div>
                     </form>

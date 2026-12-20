@@ -118,9 +118,9 @@ const Resume = () => {
           .select("value")
           .eq("key", "resume_pdf_url")
           .maybeSingle();
-        return data?.value || "/resume.pdf";
+        return data?.value || null;
       } catch {
-        return "/resume.pdf";
+        return null;
       }
     },
   });
