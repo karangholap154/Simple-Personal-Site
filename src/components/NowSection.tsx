@@ -111,11 +111,7 @@ const writeCachedCommits = (commits: CommitDetail[]) => {
   }
 };
 
-// Call Google Gemini API to summarize the last 5 commits grouped per repository
-const fetchGeminiSummaries = async (commits: CommitDetail[]): Promise<RepoSummary[]> => {
-  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-
-  // Group commits by repository
+const buildRepoSummaries = (commits: CommitDetail[]): RepoSummary[] => {
   const reposMap = new Map<string, string[]>();
   commits.forEach((c) => {
     const list = reposMap.get(c.repoName) || [];
@@ -123,76 +119,13 @@ const fetchGeminiSummaries = async (commits: CommitDetail[]): Promise<RepoSummar
     reposMap.set(c.repoName, list);
   });
 
-  const ruleBasedFallback = (): RepoSummary[] =>
-    Array.from(reposMap.entries()).map(([repoName, msgs]) => ({
-      repoName,
-      summary: `Shipping updates: ${msgs.slice(0, 2).join(", ")}`,
-    }));
-
-  if (!apiKey || commits.length === 0) return ruleBasedFallback();
-
-  const shaKey = `gemini_summary_${commits.map((c) => c.sha).join("_")}`;
-
-  try {
-    const cached = localStorage.getItem(shaKey);
-    if (cached) {
-      const parsedCache: unknown = JSON.parse(cached);
-      if (Array.isArray(parsedCache) && parsedCache.length > 0) {
-        return parsedCache as RepoSummary[];
-      }
-    }
-  } catch {
-    // Ignore storage read errors
-  }
-
-  try {
-    const commitListText = commits
-      .map((c) => `- Repo "${c.repoName}": ${c.message} (${c.relativeTime})`)
-      .join("\n");
-
-    const prompt = `Analyze these recent git commits:
-${commitListText}
-
-For EACH repository present in the commits list, generate a friendly 1-sentence developer activity summary.
-Return ONLY a valid JSON array of objects with "repoName" and "summary" fields.
-Format:
-[
-  { "repoName": "repository-name", "summary": "Summary of recent changes" }
-]
-Do not include any conversational response or extra markdown formatting outside the JSON array.`;
-
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-        }),
-      }
-    );
-
-    if (!res.ok) return ruleBasedFallback();
-    const data = await res.json();
-    let rawText: string = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
-    rawText = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-
-    const parsed: unknown = JSON.parse(rawText);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      try {
-        localStorage.setItem(shaKey, JSON.stringify(parsed));
-      } catch {
-        // Ignore quota errors
-      }
-      return parsed as RepoSummary[];
-    }
-    return ruleBasedFallback();
-  } catch {
-    return ruleBasedFallback();
-  }
+  return Array.from(reposMap.entries()).map(([repoName, msgs]) => ({
+    repoName,
+    summary: `Shipping updates: ${msgs.slice(0, 2).join(", ")}`,
+  }));
 };
 
-const buildActivityPayload = async (commits: CommitDetail[]): Promise<ActivityData> => {
+const buildActivityPayload = (commits: CommitDetail[]): ActivityData => {
   if (commits.length === 0) {
     return {
       commits: [],
@@ -206,7 +139,7 @@ const buildActivityPayload = async (commits: CommitDetail[]): Promise<ActivityDa
     ...c,
     relativeTime: safeRelativeTime(c.dateStr, c.relativeTime),
   }));
-  const repoSummaries = await fetchGeminiSummaries(liveCommits);
+  const repoSummaries = buildRepoSummaries(liveCommits);
   const distinctRepos = Array.from(new Set(liveCommits.map((c) => c.repoName)));
 
   return {
