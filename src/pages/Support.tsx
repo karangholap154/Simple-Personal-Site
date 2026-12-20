@@ -4,6 +4,7 @@ import PageTransition from "@/components/PageTransition";
 import { Coffee, Heart, Code2, Sparkles, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { PROFILE } from "@/data/profile";
 
 const Support = () => {
   usePageMeta({
@@ -75,7 +76,7 @@ const Support = () => {
               </p>
               <div className="pt-2">
                 <a
-                  href="https://buymeacoffee.com/karangholap"
+                  href={PROFILE.buyMeACoffeeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2.5 bg-[#FFDD00] hover:bg-[#FFDD00]/90 text-black font-semibold px-6 py-3 rounded-xl shadow-sm transition-all hover:scale-105 cursor-pointer"

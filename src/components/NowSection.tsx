@@ -13,6 +13,7 @@ import {
   ChevronUp,
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { PROFILE } from "@/data/profile";
 
 interface CommitDetail {
   sha: string;
@@ -65,7 +66,7 @@ interface ActivityData {
   latestTime: string | null;
 }
 
-const GITHUB_USERNAME = "karangholap154";
+const GITHUB_USERNAME = PROFILE.githubUsername;
 const CACHE_KEY = "github_last_5_commits_cache_v6";
 const CACHE_TTL_MINUTES = 60;
 const FALLBACK_REPOS = ["Simple-Personal-Site", "gymos-web", "gymos-api"];

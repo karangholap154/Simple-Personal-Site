@@ -1,6 +1,7 @@
 import { Mail, Github, Linkedin, Instagram, Coffee } from "lucide-react";
 import { Link } from "react-router-dom";
 import signatureImage from "@/assets/signature.png";
+import { PROFILE, XIcon } from "@/data/profile";
 
 const Footer = () => {
   return (
@@ -38,14 +39,14 @@ const Footer = () => {
         />
         <div className="flex items-center gap-4 sm:gap-5 flex-wrap justify-center">
           <a
-            href="mailto:karangholap@zohomail.in"
+            href={`mailto:${PROFILE.email}`}
             className="text-muted-foreground hover:text-foreground transition-colors p-1"
             aria-label="Email"
           >
             <Mail size={18} />
           </a>
           <a
-            href="https://github.com/karangholap154"
+            href={PROFILE.social.github}
             target="_blank"
             rel="noopener noreferrer"
             className="text-muted-foreground hover:text-foreground transition-colors p-1"
@@ -54,18 +55,16 @@ const Footer = () => {
             <Github size={18} />
           </a>
           <a
-            href="https://x.com/TheKaranGholap"
+            href={PROFILE.social.x}
             target="_blank"
             rel="noopener noreferrer"
             className="text-muted-foreground hover:text-foreground transition-colors p-1"
             aria-label="X (Twitter)"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-            </svg>
+            <XIcon size={18} />
           </a>
           <a
-            href="https://linkedin.com/in/karangholap"
+            href={PROFILE.social.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             className="text-muted-foreground hover:text-foreground transition-colors p-1"
@@ -74,7 +73,7 @@ const Footer = () => {
             <Linkedin size={18} />
           </a>
           <a
-            href="https://www.instagram.com/thekarangholap"
+            href={PROFILE.social.instagram}
             target="_blank"
             rel="noopener noreferrer"
             className="text-muted-foreground hover:text-foreground transition-colors p-1"

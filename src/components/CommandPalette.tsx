@@ -27,12 +27,7 @@ import {
   Moon,
   Sun,
 } from "lucide-react";
-
-const XIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-  </svg>
-);
+import { PROFILE, XIcon } from "@/data/profile";
 
 const CommandPalette = () => {
   const [open, setOpen] = useState(false);
@@ -65,14 +60,14 @@ const CommandPalette = () => {
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText("karangholap@zohomail.in");
+      await navigator.clipboard.writeText(PROFILE.email);
       toast({
         title: "Email copied!",
-        description: "karangholap@zohomail.in copied to clipboard.",
+        description: `${PROFILE.email} copied to clipboard.`,
       });
     } catch {
       toast({
-        title: "karangholap@zohomail.in",
+        title: PROFILE.email,
         description: "Copy manually if clipboard access is blocked.",
       });
     }
@@ -92,11 +87,11 @@ const CommandPalette = () => {
   ];
 
   const externalLinks = [
-    { name: "GitHub (@karangholap154)", icon: Github, href: "https://github.com/karangholap154" },
-    { name: "LinkedIn (in/karangholap)", icon: Linkedin, href: "https://linkedin.com/in/karangholap" },
-    { name: "X / Twitter (@TheKaranGholap)", icon: XIcon, href: "https://x.com/TheKaranGholap" },
-    { name: "Instagram (@thekarangholap)", icon: Instagram, href: "https://www.instagram.com/thekarangholap" },
-    { name: "Buy Me a Coffee", icon: Coffee, href: "https://buymeacoffee.com/karangholap" },
+    { name: `GitHub (${PROFILE.handles.github})`, icon: Github, href: PROFILE.social.github },
+    { name: `LinkedIn (${PROFILE.handles.linkedin})`, icon: Linkedin, href: PROFILE.social.linkedin },
+    { name: `X / Twitter (${PROFILE.handles.x})`, icon: XIcon, href: PROFILE.social.x },
+    { name: `Instagram (${PROFILE.handles.instagram})`, icon: Instagram, href: PROFILE.social.instagram },
+    { name: "Buy Me a Coffee", icon: Coffee, href: PROFILE.buyMeACoffeeUrl },
   ];
 
   return (
@@ -177,7 +172,7 @@ const CommandPalette = () => {
               <span className="truncate">Copy Email Address</span>
             </div>
             <span className="text-[11px] text-muted-foreground font-mono shrink-0 hidden sm:inline">
-              karangholap@zohomail.in
+              {PROFILE.email}
             </span>
           </CommandItem>
 

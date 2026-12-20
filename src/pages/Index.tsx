@@ -25,6 +25,7 @@ import {
 
 import NowSection from "@/components/NowSection";
 import SkillsMarquee from "@/components/SkillsMarquee";
+import { PROFILE, XIcon } from "@/data/profile";
 
 const Index = () => {
   const { toast } = useToast();
@@ -36,7 +37,7 @@ const Index = () => {
     const updateTime = () => {
       try {
         const timeString = new Intl.DateTimeFormat("en-US", {
-          timeZone: "Asia/Kolkata",
+          timeZone: PROFILE.timeZone,
           hour: "numeric",
           minute: "2-digit",
           hour12: true,
@@ -58,17 +59,17 @@ const Index = () => {
       e.stopPropagation();
     }
     try {
-      await navigator.clipboard.writeText("karangholap@zohomail.in");
+      await navigator.clipboard.writeText(PROFILE.email);
       setCopiedEmail(true);
       toast({
         title: "Email copied to clipboard!",
-        description: "karangholap@zohomail.in",
+        description: PROFILE.email,
       });
       setTimeout(() => setCopiedEmail(false), 2000);
     } catch {
       toast({
         title: "Failed to copy",
-        description: "Please copy karangholap@zohomail.in manually.",
+        description: `Please copy ${PROFILE.email} manually.`,
         variant: "destructive",
       });
     }
@@ -137,7 +138,7 @@ const Index = () => {
                   title={copiedEmail ? "Copied to clipboard!" : "Copy email address"}
                 >
                   {copiedEmail ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
-                  <span>{copiedEmail ? "Copied!" : "karangholap@zohomail.in"}</span>
+                  <span>{copiedEmail ? "Copied!" : PROFILE.email}</span>
                 </Button>
 
                 {/* Direct quick socials & interactive location chip */}
@@ -149,8 +150,8 @@ const Index = () => {
                     aria-expanded={isLocationOpen}
                     aria-label={
                       puneTime
-                        ? `Location: Pune, India, local time ${puneTime} IST`
-                        : "Location: Pune, India"
+                        ? `Location: ${PROFILE.location}, local time ${puneTime} IST`
+                        : `Location: ${PROFILE.location}`
                     }
                     onMouseEnter={() => setIsLocationOpen(true)}
                     onMouseLeave={() => setIsLocationOpen(false)}
@@ -175,7 +176,7 @@ const Index = () => {
                             : "max-w-0 opacity-0 px-0 pointer-events-none"
                         }`}
                       >
-                        <span className="font-medium text-foreground">Pune, India</span>
+                        <span className="font-medium text-foreground">{PROFILE.location}</span>
                         {puneTime && (
                           <>
                             <span className="mx-1.5 text-border">•</span>
@@ -198,7 +199,7 @@ const Index = () => {
                   </button>
 
                   <a
-                    href="https://github.com/karangholap154"
+                    href={PROFILE.social.github}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-2 rounded-lg hover:text-foreground hover:bg-secondary/60 transition-colors"
@@ -208,7 +209,7 @@ const Index = () => {
                     <Github size={16} />
                   </a>
                   <a
-                    href="https://linkedin.com/in/karangholap"
+                    href={PROFILE.social.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-2 rounded-lg hover:text-foreground hover:bg-secondary/60 transition-colors"
@@ -218,16 +219,14 @@ const Index = () => {
                     <Linkedin size={16} />
                   </a>
                   <a
-                    href="https://x.com/TheKaranGholap"
+                    href={PROFILE.social.x}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-2 rounded-lg hover:text-foreground hover:bg-secondary/60 transition-colors"
                     aria-label="X (Twitter) Profile"
                     title="X (Twitter)"
                   >
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                    </svg>
+                    <XIcon size={15} />
                   </a>
                   <Link
                     to="/contact"
@@ -353,29 +352,22 @@ const Index = () => {
           <ScrollReveal delay={0.1}>
             <section className="py-6 space-y-3">
               <a
-                href="https://x.com/TheKaranGholap"
+                href={PROFILE.social.x}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 text-foreground hover:text-muted-foreground transition-colors"
               >
                 <span className="text-lg">↗</span>
                 <span>Follow me on</span>
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                </svg>
+                <XIcon size={20} />
               </a>
               <div className="flex items-center justify-between sm:justify-start gap-3">
                 <a
-                  href="mailto:karangholap@zohomail.in"
+                  href={`mailto:${PROFILE.email}`}
                   className="flex items-center gap-2 text-foreground hover:text-muted-foreground transition-colors text-sm sm:text-base"
                 >
                   <span className="text-lg">📧</span>
-                  <span>karangholap@zohomail.in</span>
+                  <span>{PROFILE.email}</span>
                 </a>
                 <button
                   type="button"

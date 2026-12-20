@@ -8,6 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PROFILE } from "@/data/profile";
 
 type EducationItem = {
   id: string;
@@ -49,9 +50,9 @@ const Resume = () => {
       jobTitle: "Software Developer",
       worksFor: { "@type": "Organization", name: "CandorWorks" },
       sameAs: [
-        "https://x.com/TheKaranGholap",
-        "https://github.com/karangholap154",
-        "https://linkedin.com/in/karangholap",
+        PROFILE.social.x,
+        PROFILE.social.github,
+        PROFILE.social.linkedin,
       ],
       description:
         "Resume of Karan Gholap, software developer experienced in React, Node.js, and TypeScript.",

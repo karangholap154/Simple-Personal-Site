@@ -20,22 +20,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { PROFILE } from "@/data/profile";
 
 const socialLinks = [
-  { name: "GitHub", url: "https://github.com/karangholap154", icon: Github },
-  { name: "LinkedIn", url: "https://linkedin.com/in/karangholap", icon: Linkedin },
-  { name: "Instagram", url: "https://www.instagram.com/thekarangholap", icon: Instagram },
+  { name: "GitHub", url: PROFILE.social.github, icon: Github },
+  { name: "LinkedIn", url: PROFILE.social.linkedin, icon: Linkedin },
+  { name: "Instagram", url: PROFILE.social.instagram, icon: Instagram },
 ];
 
-const otherLinks = [
-  { name: "Peerlist", url: "https://peerlist.io/karangholap" },
-  { name: "X (Twitter)", url: "https://x.com/TheKaranGholap" },
-  { name: "LeetCode", url: "https://leetcode.com/u/karangholap/" },
-  { name: "Behance", url: "https://www.behance.net/karangholap" },
-  { name: "Product Hunt", url: "https://www.producthunt.com/@karangholap" },
-  { name: "Medium", url: "https://medium.com/@karan_gholap" },
-  { name: "Hashnode", url: "https://hashnode.com/@karangholap" },
-];
+const otherLinks = PROFILE.otherLinks;
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -63,17 +56,17 @@ const Contact = () => {
       e.stopPropagation();
     }
     try {
-      await navigator.clipboard.writeText("karangholap@zohomail.in");
+      await navigator.clipboard.writeText(PROFILE.email);
       setCopiedEmail(true);
       toast({
         title: "Email copied to clipboard!",
-        description: "karangholap@zohomail.in",
+        description: PROFILE.email,
       });
       setTimeout(() => setCopiedEmail(false), 2000);
     } catch {
       toast({
         title: "Failed to copy",
-        description: "Please copy karangholap@zohomail.in manually.",
+        description: `Please copy ${PROFILE.email} manually.`,
         variant: "destructive",
       });
     }
@@ -249,11 +242,11 @@ const Contact = () => {
                     <div className="min-w-0">
                       <span className="text-xs text-muted-foreground block">Email</span>
                       <a
-                        href="mailto:karangholap@zohomail.in"
+                        href={`mailto:${PROFILE.email}`}
                         className="text-foreground hover:underline font-medium text-sm truncate block"
                         title="Send email via mail client"
                       >
-                        karangholap@zohomail.in
+                        {PROFILE.email}
                       </a>
                     </div>
                   </div>
@@ -270,7 +263,7 @@ const Contact = () => {
                       {copiedEmail ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
                     </Button>
                     <a
-                      href="mailto:karangholap@zohomail.in"
+                      href={`mailto:${PROFILE.email}`}
                       className="p-1.5 text-muted-foreground hover:text-foreground transition-colors"
                       title="Open in mail client"
                       aria-label="Open in mail client"
@@ -318,7 +311,7 @@ const Contact = () => {
             {/* Location */}
             <div className="p-4 bg-secondary/50 rounded-lg">
               <p className="text-sm text-muted-foreground">
-                📍 Based in Pune, India (UTC +5:30)
+                📍 Based in {PROFILE.location} (UTC +5:30)
               </p>
               <p className="text-sm text-muted-foreground mt-1">
                 Open to remote opportunities across different time zones.
