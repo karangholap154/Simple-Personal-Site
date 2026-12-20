@@ -1,77 +1,24 @@
-import { 
-  Layout, Code2, Database, Wrench,
-  Atom, Globe, FileCode, Palette, Component,
-  Server, Zap, FlaskConical,
-  DatabaseZap, Leaf, CloudCog,
-  GitBranch, Github, Figma, Ticket, Cloud, Rocket, Terminal, Send, PenTool
-} from "lucide-react";
-import { type LucideIcon } from "lucide-react";
+import { Layout, Code2, Database, Wrench, type LucideIcon } from "lucide-react";
 import { motion } from "framer-motion";
+import { ALL_SKILLS, type SkillItem } from "@/data/skills";
 
-type SkillItem = {
-  name: string;
-  icon: LucideIcon;
-};
-
-type SkillCategory = {
+type CategoryMeta = {
+  key: SkillItem["category"];
   title: string;
   icon: LucideIcon;
-  skills: SkillItem[];
 };
 
-const skillCategories: SkillCategory[] = [
-  {
-    title: "Frontend",
-    icon: Layout,
-    skills: [
-      { name: "React.js", icon: Atom },
-      { name: "Next.js", icon: Globe },
-      { name: "HTML5", icon: FileCode },
-      { name: "CSS3", icon: Palette },
-      { name: "JavaScript", icon: FileCode },
-      { name: "TypeScript", icon: FileCode },
-      { name: "Tailwind CSS", icon: Palette },
-      { name: "Bootstrap", icon: Palette },
-      { name: "Shadcn UI", icon: Component },
-    ],
-  },
-  {
-    title: "Backend",
-    icon: Code2,
-    skills: [
-      { name: "Node.js", icon: Server },
-      { name: "Express.js", icon: Zap },
-      { name: "Python", icon: FileCode },
-      { name: "Flask", icon: FlaskConical },
-    ],
-  },
-  {
-    title: "Database",
-    icon: Database,
-    skills: [
-      { name: "PostgreSQL", icon: DatabaseZap },
-      { name: "MySQL", icon: DatabaseZap },
-      { name: "MongoDB", icon: Leaf },
-      { name: "Supabase", icon: CloudCog },
-    ],
-  },
-  {
-    title: "Tools & Platforms",
-    icon: Wrench,
-    skills: [
-      { name: "Git", icon: GitBranch },
-      { name: "GitHub", icon: Github },
-      { name: "Figma", icon: Figma },
-      { name: "JIRA", icon: Ticket },
-      { name: "AWS", icon: Cloud },
-      { name: "Vercel", icon: Rocket },
-      { name: "Netlify", icon: Rocket },
-      { name: "VS Code", icon: Terminal },
-      { name: "Postman", icon: Send },
-      { name: "WordPress", icon: PenTool },
-    ],
-  },
+const categoryOrder: CategoryMeta[] = [
+  { key: "Frontend", title: "Frontend", icon: Layout },
+  { key: "Backend", title: "Backend", icon: Code2 },
+  { key: "Database", title: "Database", icon: Database },
+  { key: "Tools", title: "Tools & Platforms", icon: Wrench },
 ];
+
+const skillCategories = categoryOrder.map((meta) => ({
+  ...meta,
+  skills: ALL_SKILLS.filter((skill) => skill.category === meta.key),
+}));
 
 const containerVariants = {
   hidden: { opacity: 0 },

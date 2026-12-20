@@ -2,7 +2,6 @@ import os
 from PIL import Image
 
 GALLERY_DIR = os.path.abspath("src/assets/gallery")
-PROFILE_SRC = os.path.abspath("src/assets/profile.png")
 PROFILE_PUB = os.path.abspath("public/profile.png")
 
 def optimize_gallery():
@@ -39,8 +38,8 @@ def optimize_gallery():
             elif img.mode not in ("RGB", "RGBA"):
                 img = img.convert("RGB")
                 
-            # Downscale if larger than 2048px on longest side
-            max_dim = 2048
+            # Downscale if larger than 1440px on longest side
+            max_dim = 1440
             w, h = img.size
             if max(w, h) > max_dim:
                 if w > h:
@@ -51,8 +50,8 @@ def optimize_gallery():
                     new_w = int(w * (max_dim / h))
                 img = img.resize((new_w, new_h), Image.Resampling.LANCZOS)
                 
-            # Save WebP @ quality 90 for pristine HD visual output
-            img.save(out_filepath, "WEBP", quality=90, method=6)
+            # Save WebP @ quality 78 for crisp display at small file sizes
+            img.save(out_filepath, "WEBP", quality=78, method=6)
             
         new_size = os.path.getsize(out_filepath)
         total_new += new_size
@@ -68,7 +67,7 @@ def optimize_gallery():
 
 def optimize_profile():
     print("\n--- Optimizing Profile Image ---")
-    for path in [PROFILE_SRC, PROFILE_PUB]:
+    for path in [PROFILE_PUB]:
         if os.path.exists(path):
             orig_size = os.path.getsize(path)
             with Image.open(path) as img:

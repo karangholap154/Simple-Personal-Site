@@ -4,7 +4,6 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import PageTransition from "@/components/PageTransition";
 import LazyImage from "@/components/LazyImage";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import {
   Popover,
@@ -38,14 +37,22 @@ const formatPhotoTitle = (name: string) => {
     .join(" ");
 };
 
-const IMAGES = Object.entries(galleryImages).map(([path, module]) => {
-  const rawName = path.split("/").pop()?.split(".")[0] || "Photo";
-  return {
-    src: module.default,
-    name: rawName,
-    title: formatPhotoTitle(rawName),
-  };
-});
+const getNumericOrder = (name: string) => {
+  const match = name.match(/^(\d+)/);
+  return match ? parseInt(match[1], 10) : Number.MAX_SAFE_INTEGER;
+};
+
+const IMAGES = Object.entries(galleryImages)
+  .map(([path, module]) => {
+    const rawName = path.split("/").pop()?.split(".")[0] || "Photo";
+    return {
+      src: module.default,
+      name: rawName,
+      title: formatPhotoTitle(rawName),
+      order: getNumericOrder(rawName),
+    };
+  })
+  .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
 
 const Gallery = () => {
   usePageMeta({
@@ -59,6 +66,7 @@ const Gallery = () => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const { toast } = useToast();
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
 
@@ -102,6 +110,20 @@ const Gallery = () => {
     // Only run on mount / param change
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, images.length]);
+
+  // Sync native modal <dialog> open/close state
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (selectedIndex !== null) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [selectedIndex]);
 
   const handleShare = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -155,30 +177,17 @@ const Gallery = () => {
     touchEndX.current = null;
   };
 
-  // Keyboard navigation
+  // Arrow-key navigation while modal lightbox is open (Esc is handled natively by <dialog>)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (selectedIndex === null) return;
-      if (e.key === "Escape") closeLightbox();
       if (e.key === "ArrowLeft") goToPrevious();
       if (e.key === "ArrowRight") goToNext();
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedIndex, goToPrevious, goToNext, closeLightbox]);
-
-  // Prevent body scroll when lightbox is open
-  useEffect(() => {
-    if (selectedIndex !== null) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [selectedIndex]);
+  }, [selectedIndex, goToPrevious, goToNext]);
 
   return (
     <PageTransition>
@@ -195,7 +204,10 @@ const Gallery = () => {
               with my{" "}
               <Popover>
                 <PopoverTrigger asChild>
-                  <button className="cursor-pointer hover:opacity-80 transition-opacity">
+                  <button
+                    type="button"
+                    className="cursor-pointer hover:opacity-80 transition-opacity"
+                  >
                     <Badge
                       variant="outline"
                       className="hover:bg-primary/10 transition-colors text-sm px-2 py-1"
@@ -282,14 +294,20 @@ const Gallery = () => {
           {images.length > 0 ? (
             <div className="columns-1 sm:columns-2 md:columns-3 gap-4">
               {images.map((image, index) => (
-                <div key={index} className="break-inside-avoid mb-4">
-                  <LazyImage
-                    src={image.src}
-                    alt={image.title}
-                    containerClassName="rounded-lg bg-muted cursor-pointer min-h-[120px]"
-                    className="w-full h-auto object-cover hover:scale-105 transition-transform duration-300"
+                <div key={image.name} className="break-inside-avoid mb-4">
+                  <button
+                    type="button"
                     onClick={() => openLightbox(index)}
-                  />
+                    aria-label={`View photo: ${image.title}`}
+                    className="block w-full text-left rounded-lg overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer"
+                  >
+                    <LazyImage
+                      src={image.src}
+                      alt={image.title}
+                      containerClassName="rounded-lg bg-muted min-h-[120px]"
+                      className="w-full h-auto object-cover hover:scale-105 transition-transform duration-300"
+                    />
+                  </button>
                 </div>
               ))}
             </div>
@@ -306,40 +324,60 @@ const Gallery = () => {
         </div>
       </div>
 
-      {/* Lightbox */}
-      <AnimatePresence>
+      {/* Native modal lightbox dialog (handles Esc, inert background, focus trap & return) */}
+      <dialog
+        ref={dialogRef}
+        aria-label={selectedIndex !== null ? `Photo viewer: ${images[selectedIndex].title}` : "Photo viewer"}
+        {...({ closedby: "any" } as Record<string, string>)}
+        onCancel={(e) => {
+          e.preventDefault();
+          closeLightbox();
+        }}
+        onClose={() => {
+          if (selectedIndex !== null) closeLightbox();
+        }}
+        onClick={(e) => {
+          // Click on the dialog backdrop area closes lightbox (works even where closedby is unsupported)
+          if (e.target === e.currentTarget) {
+            closeLightbox();
+          }
+        }}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        className="gallery-lightbox fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none bg-black/95 p-0 border-0 text-white backdrop:bg-black/95"
+      >
         {selectedIndex !== null && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
-            onClick={closeLightbox}
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
+          <div
+            className="relative flex h-full w-full items-center justify-center"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) closeLightbox();
+            }}
           >
-            {/* Top-right buttons: Share + Close */}
+            {/* Top-right buttons: Download + Share + Close */}
             <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
               <a
                 href={images[selectedIndex].src}
                 download={`${images[selectedIndex].name}.webp`}
                 onClick={(e) => e.stopPropagation()}
-                className="p-2 text-white/70 hover:text-white transition-colors"
+                className="p-2 text-white/70 hover:text-white transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                 aria-label="Download photo"
               >
                 <Download className="h-6 w-6" />
               </a>
               <button
+                type="button"
                 onClick={handleShare}
-                className="p-2 text-white/70 hover:text-white transition-colors"
+                className="p-2 text-white/70 hover:text-white transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                 aria-label="Share photo"
               >
                 <Share2 className="h-6 w-6" />
               </button>
               <button
+                type="button"
+                autoFocus
                 onClick={closeLightbox}
-                className="p-2 text-white/70 hover:text-white transition-colors"
+                className="p-2 text-white/70 hover:text-white transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                 aria-label="Close lightbox"
               >
                 <X className="h-8 w-8" />
@@ -348,11 +386,12 @@ const Gallery = () => {
 
             {/* Previous button */}
             <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 goToPrevious();
               }}
-              className="absolute left-4 p-2 text-white/70 hover:text-white transition-colors z-10"
+              className="absolute left-4 p-2 text-white/70 hover:text-white transition-colors z-10 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
               aria-label="Previous photo"
             >
               <ChevronLeft className="h-10 w-10" />
@@ -360,37 +399,42 @@ const Gallery = () => {
 
             {/* Next button */}
             <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 goToNext();
               }}
-              className="absolute right-4 p-2 text-white/70 hover:text-white transition-colors z-10"
+              className="absolute right-4 p-2 text-white/70 hover:text-white transition-colors z-10 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
               aria-label="Next photo"
             >
               <ChevronRight className="h-10 w-10" />
             </button>
 
             {/* Image */}
-            <motion.img
-              key={selectedIndex}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.2 }}
-              src={images[selectedIndex].src}
-              alt={images[selectedIndex].title}
-              className="max-h-[85vh] max-w-[90vw] object-contain"
-              onClick={(e) => e.stopPropagation()}
-            />
+            <AnimatePresence mode="wait">
+              <motion.img
+                key={selectedIndex}
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.18 }}
+                src={images[selectedIndex].src}
+                alt={images[selectedIndex].title}
+                className="max-h-[85vh] max-w-[90vw] object-contain"
+                onClick={(e) => e.stopPropagation()}
+              />
+            </AnimatePresence>
 
             {/* Image caption & counter */}
             <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-center text-white/90 text-sm">
               <p className="font-medium">{images[selectedIndex].title}</p>
-              <span className="text-xs text-white/60">{selectedIndex + 1} / {images.length}</span>
+              <span className="text-xs text-white/60">
+                {selectedIndex + 1} / {images.length}
+              </span>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </dialog>
     </PageTransition>
   );
 };

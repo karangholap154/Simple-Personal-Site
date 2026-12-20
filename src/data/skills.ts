@@ -42,7 +42,7 @@ export const ALL_SKILLS: SkillItem[] = [
   { name: "AWS", category: "Tools", icon: Cloud },
   { name: "Vercel", category: "Tools", icon: Rocket },
   { name: "Netlify", category: "Tools", icon: Rocket },
-  { name: "Docker/JIRA", category: "Tools", icon: Ticket },
+  { name: "JIRA", category: "Tools", icon: Ticket },
   { name: "Figma", category: "Tools", icon: Figma },
   { name: "Postman", category: "Tools", icon: Send },
   { name: "VS Code", category: "Tools", icon: Terminal },

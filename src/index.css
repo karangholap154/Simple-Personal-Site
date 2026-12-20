@@ -147,6 +147,16 @@ html::-webkit-scrollbar {
   color: hsl(var(--background));
 }
 
+/* Native modal dialog scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
 @layer utilities {
   .link-underline {
     @apply underline underline-offset-4 decoration-muted-foreground/50 hover:decoration-foreground transition-colors;

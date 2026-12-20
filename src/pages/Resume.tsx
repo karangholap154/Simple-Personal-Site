@@ -235,13 +235,13 @@ const Resume = () => {
             <div className="mb-10">
               <h2 className="text-lg font-semibold mb-4">Certifications</h2>
               {isLoadingCert ? (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {[1, 2, 3, 4, 5, 6].map((n) => (
                     <Skeleton key={n} className="h-11 w-full rounded-lg" />
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {certifications?.map((cert) => (
                     <div key={cert.id} className="p-3 bg-secondary/50 rounded-lg text-sm flex items-center">
                       {cert.name}
