@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import PageTransition from "@/components/PageTransition";
 import { supabase } from "@/lib/supabase";
@@ -9,7 +8,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { 
   Lock, Mail, Briefcase, GraduationCap, Award, Trash2, Edit, Plus, 
-  LogOut, CheckCircle, MessageSquare, PlusCircle, X, ExternalLink, RefreshCw, Upload, FileUp, Loader2, Activity, ArrowLeft
+  LogOut, MessageSquare, PlusCircle, X, Upload, FileUp, Loader2, Activity, ArrowLeft
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -190,7 +189,7 @@ const Admin = () => {
     enabled: !!session,
   });
 
-  const { data: education, isLoading: loadingEdu } = useQuery({
+  const { data: education } = useQuery({
     queryKey: ["admin-education"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -203,7 +202,7 @@ const Admin = () => {
     enabled: !!session,
   });
 
-  const { data: experience, isLoading: loadingExp } = useQuery({
+  const { data: experience } = useQuery({
     queryKey: ["admin-experience"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -216,7 +215,7 @@ const Admin = () => {
     enabled: !!session,
   });
 
-  const { data: certifications, isLoading: loadingCerts } = useQuery({
+  const { data: certifications } = useQuery({
     queryKey: ["admin-certifications"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -237,7 +236,7 @@ const Admin = () => {
   });
   const [savingNowStatus, setSavingNowStatus] = useState(false);
 
-  const { data: nowStatusData } = useQuery({
+  useQuery({
     queryKey: ["admin-now-status"],
     queryFn: async () => {
       const { data, error } = await supabase

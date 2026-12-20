@@ -6,7 +6,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertCircle, Download, FileText } from "lucide-react";
+import { AlertCircle, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type EducationItem = {
