@@ -24,16 +24,9 @@ const Footer = () => {
           </Link>
         </div>
 
-        <button
-          type="button"
-          onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
-          className="hover:text-foreground transition-colors flex items-center gap-1 cursor-pointer"
-        >
-          <span>Press</span>
-          <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-muted/50 border border-border rounded">
-            ⌘K
-          </kbd>
-        </button>
+        <span className="text-xs text-muted-foreground/80">
+          © {new Date().getFullYear()} Karan Gholap
+        </span>
       </div>
 
       {/* Main footer line */}

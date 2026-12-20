@@ -153,7 +153,7 @@ const Contact = () => {
                     control={form.control}
                     name="bot_check"
                     render={({ field }) => (
-                      <input type="text" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" {...field} />
+                      <input type="text" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" {...field} />
                     )}
                   />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

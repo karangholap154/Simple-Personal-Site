@@ -192,11 +192,39 @@ dialog::backdrop {
     animation-play-state: paused;
   }
 
+  /* Subtle greeting hand wave */
+  @keyframes wave {
+    0%, 100% {
+      transform: rotate(0deg);
+    }
+    20% {
+      transform: rotate(14deg);
+    }
+    40% {
+      transform: rotate(-8deg);
+    }
+    60% {
+      transform: rotate(14deg);
+    }
+    80% {
+      transform: rotate(-4deg);
+    }
+  }
+
+  .animate-wave {
+    transform-origin: 70% 70%;
+    animation: wave 1.6s ease-in-out 1;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .animate-marquee-ltr {
       animation: none;
       overflow-x: auto;
       width: 100%;
+    }
+
+    .animate-wave {
+      animation: none;
     }
   }
 }

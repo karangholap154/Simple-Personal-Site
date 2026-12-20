@@ -100,7 +100,7 @@ const Index = () => {
               {/* Headline */}
               <div className="space-y-3">
                 <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-foreground tracking-tight">
-                  Hey, I'm Karan Gholap <span className="inline-block animate-pulse">👋</span>
+                  Hey, I'm Karan Gholap <span className="inline-block animate-wave" aria-hidden="true">👋</span>
                 </h1>
 
                 <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
@@ -143,14 +143,23 @@ const Index = () => {
                 {/* Direct quick socials & interactive location chip */}
                 <div className="flex items-center gap-1 text-muted-foreground sm:ml-auto">
                   {/* Interactive Location Chip (Hidden on mobile, opens to the left on sm+ screens) */}
-                  <div
-                    className="relative hidden sm:flex items-center group cursor-pointer"
+                  <button
+                    type="button"
+                    className="relative hidden sm:flex items-center group cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    aria-expanded={isLocationOpen}
+                    aria-label={
+                      puneTime
+                        ? `Location: Pune, India, local time ${puneTime} IST`
+                        : "Location: Pune, India"
+                    }
                     onMouseEnter={() => setIsLocationOpen(true)}
                     onMouseLeave={() => setIsLocationOpen(false)}
+                    onFocus={() => setIsLocationOpen(true)}
+                    onBlur={() => setIsLocationOpen(false)}
                     onClick={() => setIsLocationOpen((prev) => !prev)}
                   >
                     {/* The Single Unified Pill enclosing both text and icon */}
-                    <div
+                    <span
                       className={`flex items-center transition-all duration-300 ease-out rounded-full border border-border/60 bg-secondary/50 text-xs text-muted-foreground select-none overflow-hidden h-8 sm:h-9 ${
                         isLocationOpen
                           ? "shadow-xs border-primary/30 bg-secondary/70"
@@ -158,7 +167,8 @@ const Index = () => {
                       }`}
                     >
                       {/* Expanding text smoothly revealing to the left */}
-                      <div
+                      <span
+                        aria-hidden={!isLocationOpen}
                         className={`flex items-center overflow-hidden transition-all duration-300 ease-out whitespace-nowrap ${
                           isLocationOpen
                             ? "max-w-[220px] opacity-100 pl-3 pr-1.5"
@@ -173,19 +183,19 @@ const Index = () => {
                             <span>{puneTime} IST</span>
                           </>
                         )}
-                      </div>
+                      </span>
 
                       {/* Location Icon inside the chip, anchored at the right side */}
-                      <div className="w-8 sm:w-9 h-8 sm:h-9 flex items-center justify-center shrink-0">
+                      <span className="w-8 sm:w-9 h-8 sm:h-9 flex items-center justify-center shrink-0">
                         <MapPin
                           size={15}
                           className={`transition-all duration-200 ${
                             isLocationOpen ? "text-primary scale-105" : "text-muted-foreground group-hover:text-foreground"
                           }`}
                         />
-                      </div>
-                    </div>
-                  </div>
+                      </span>
+                    </span>
+                  </button>
 
                   <a
                     href="https://github.com/karangholap154"
