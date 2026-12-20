@@ -9,8 +9,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { 
   Lock, Mail, Briefcase, GraduationCap, Award, Trash2, Edit, Plus, 
-  LogOut, CheckCircle, MessageSquare, PlusCircle, X, ExternalLink, RefreshCw, Upload, FileUp, Loader2, Activity, ArrowLeft,
-  Wallet
+  LogOut, CheckCircle, MessageSquare, PlusCircle, X, ExternalLink, RefreshCw, Upload, FileUp, Loader2, Activity, ArrowLeft
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -632,13 +631,6 @@ const Admin = () => {
               </p>
             </div>
             <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-              <Button variant="outline" size="sm" asChild className="flex items-center gap-1.5 text-xs">
-                <Link to="/expenses">
-                  <Wallet className="h-3.5 w-3.5 text-primary" />
-                  <span>Daily Expenses</span>
-                  <ExternalLink className="h-3 w-3 text-muted-foreground" />
-                </Link>
-              </Button>
               <Button variant="outline" size="sm" onClick={handleSignOut} className="flex items-center gap-1.5 text-xs">
                 <LogOut className="h-3.5 w-3.5" />
                 <span>Sign Out</span>

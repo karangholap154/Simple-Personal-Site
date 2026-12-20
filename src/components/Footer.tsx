@@ -9,13 +9,6 @@ const Footer = () => {
       <div className="flex flex-wrap items-center justify-between gap-y-2 text-xs text-muted-foreground">
         <div className="flex items-center gap-4 flex-wrap">
           <Link
-            to="/expenses"
-            className="hover:text-foreground transition-colors"
-          >
-            Daily Expense Tracker
-          </Link>
-          <span className="text-border">•</span>
-          <Link
             to="/private-academy"
             className="hover:text-foreground transition-colors"
           >
