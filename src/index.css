@@ -147,17 +147,6 @@ html::-webkit-scrollbar {
   color: hsl(var(--background));
 }
 
-/* Internal xterm.js canvas padding & seamless viewport fitting */
-.xterm {
-  height: 100%;
-  padding: 6px 12px;
-}
-
-.xterm-viewport {
-  overflow-y: auto !important;
-  background-color: transparent !important;
-}
-
 @layer utilities {
   .link-underline {
     @apply underline underline-offset-4 decoration-muted-foreground/50 hover:decoration-foreground transition-colors;

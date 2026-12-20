@@ -27,7 +27,6 @@ import {
   Download,
   Moon,
   Sun,
-  Terminal,
 } from "lucide-react";
 
 const CommandPalette = () => {
