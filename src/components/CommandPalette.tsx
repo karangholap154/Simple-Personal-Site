@@ -21,13 +21,18 @@ import {
   Coffee,
   Github,
   Linkedin,
-  Twitter,
   Instagram,
   Copy,
   Download,
   Moon,
   Sun,
 } from "lucide-react";
+
+const XIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </svg>
+);
 
 const CommandPalette = () => {
   const [open, setOpen] = useState(false);
@@ -79,6 +84,7 @@ const CommandPalette = () => {
     { name: "Resume", icon: FileText, href: "/resume" },
     { name: "Gallery", icon: Image, href: "/gallery" },
     { name: "Contact", icon: Mail, href: "/contact" },
+    { name: "Support", icon: Coffee, href: "/support" },
   ];
 
   const appProjects = [
@@ -88,7 +94,7 @@ const CommandPalette = () => {
   const externalLinks = [
     { name: "GitHub (@karangholap154)", icon: Github, href: "https://github.com/karangholap154" },
     { name: "LinkedIn (in/karangholap)", icon: Linkedin, href: "https://linkedin.com/in/karangholap" },
-    { name: "X / Twitter (@TheKaranGholap)", icon: Twitter, href: "https://x.com/TheKaranGholap" },
+    { name: "X / Twitter (@TheKaranGholap)", icon: XIcon, href: "https://x.com/TheKaranGholap" },
     { name: "Instagram (@thekarangholap)", icon: Instagram, href: "https://www.instagram.com/thekarangholap" },
     { name: "Buy Me a Coffee", icon: Coffee, href: "https://buymeacoffee.com/karangholap" },
   ];

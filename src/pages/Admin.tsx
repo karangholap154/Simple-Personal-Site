@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { Session } from "@supabase/supabase-js";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { 
   Lock, Mail, Briefcase, GraduationCap, Award, Trash2, Edit, Plus, 
   LogOut, MessageSquare, PlusCircle, X, Upload, FileUp, Loader2, Activity, ArrowLeft
@@ -52,6 +53,13 @@ interface CertificationItem {
 }
 
 const Admin = () => {
+  usePageMeta({
+    title: "Admin",
+    description: "Portfolio control panel.",
+    path: "/admin",
+    noIndex: true,
+  });
+
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const navigate = useNavigate();

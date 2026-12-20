@@ -113,7 +113,7 @@ const ProjectsPreview = () => {
             );
 
             return (
-              <motion.div key={project.title} variants={projectVariants}>
+              <motion.div key={project.id ?? project.title} variants={projectVariants}>
                 {project.link ? (
                   <a
                     href={project.link}

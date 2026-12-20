@@ -41,7 +41,7 @@ const Footer = () => {
         <img 
           src={signatureImage} 
           alt="Karan Signature" 
-          className="h-8 sm:h-9 opacity-80 dark:invert-0"
+          className="h-8 sm:h-9 opacity-80 dark:invert"
         />
         <div className="flex items-center gap-4 sm:gap-5 flex-wrap justify-center">
           <a

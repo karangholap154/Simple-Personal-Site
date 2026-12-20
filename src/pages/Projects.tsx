@@ -68,7 +68,7 @@ const ProjectsSection = ({
         <div className="space-y-6">
           {projects.map((project) => (
           <div
-            key={project.title}
+            key={project.id ?? project.title}
             className="p-5 bg-secondary/50 rounded-lg hover:bg-secondary transition-colors overflow-hidden"
           >
             <div className="flex items-start justify-between gap-2 mb-2">
@@ -100,11 +100,13 @@ const ProjectsSection = ({
             <p className="text-xs text-foreground/80 mb-3">
               Role: <span className="text-foreground font-medium">{project.role}</span>
             </p>
-            <ul className="text-sm text-muted-foreground space-y-1 mb-4 list-disc list-inside break-words">
-              {project.outcomes.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
+            {project.outcomes?.length > 0 && (
+              <ul className="text-sm text-muted-foreground space-y-1 mb-4 list-disc list-inside break-words">
+                {project.outcomes.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
             <div className="flex flex-wrap gap-2">
               {project.tech.map((t) => (
                 <span
