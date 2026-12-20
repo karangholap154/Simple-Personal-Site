@@ -54,6 +54,18 @@ function discoverPages() {
   return pages;
 }
 
+const ROUTE_META = {
+  "/": { changefreq: "weekly", priority: "1.0" },
+  "/projects": { changefreq: "monthly", priority: "0.8" },
+  "/resume": { changefreq: "monthly", priority: "0.8" },
+  "/contact": { changefreq: "monthly", priority: "0.7" },
+  "/private-academy": { changefreq: "monthly", priority: "0.7" },
+  "/gallery": { changefreq: "monthly", priority: "0.5" },
+  "/support": { changefreq: "monthly", priority: "0.5" },
+};
+
+const DEFAULT_META = { changefreq: "monthly", priority: "0.6" };
+
 function buildSitemap() {
   const pages = discoverPages();
 
@@ -61,10 +73,20 @@ function buildSitemap() {
     console.warn("No pages discovered; falling back to root sitemap entry");
   }
 
-  const urlset = (pages.length ? pages : [{ route: "/", mtime: new Date() }])
+  const orderedPages = (pages.length ? pages : [{ route: "/", mtime: new Date() }]).sort(
+    (a, b) => {
+      const pa = parseFloat((ROUTE_META[a.route] || DEFAULT_META).priority);
+      const pb = parseFloat((ROUTE_META[b.route] || DEFAULT_META).priority);
+      if (pb !== pa) return pb - pa;
+      return a.route.localeCompare(b.route);
+    }
+  );
+
+  const urlset = orderedPages
     .map((p) => {
       const lastmod = formatDate(new Date(p.mtime));
-      return `  <url>\n    <loc>${BASE_URL}${p.route}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`;
+      const meta = ROUTE_META[p.route] || DEFAULT_META;
+      return `  <url>\n    <loc>${BASE_URL}${p.route}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${meta.changefreq}</changefreq>\n    <priority>${meta.priority}</priority>\n  </url>`;
     })
     .join("\n");
 
