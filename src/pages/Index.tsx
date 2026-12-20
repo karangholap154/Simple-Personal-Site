@@ -22,7 +22,6 @@ import {
   Linkedin, 
   Mail 
 } from "lucide-react";
-import profileImage from "@/assets/profile.png";
 
 import NowSection from "@/components/NowSection";
 import SkillsMarquee from "@/components/SkillsMarquee";
@@ -93,7 +92,7 @@ const Index = () => {
             <section className="pt-2 pb-8 space-y-5">
               {/* Avatar */}
               <img
-                src={profileImage}
+                src="/profile.png"
                 alt="Karan Gholap"
                 className="w-16 h-16 rounded-full object-cover transition-transform duration-300 hover:scale-105"
               />
@@ -339,22 +338,6 @@ const Index = () => {
           </ScrollReveal>
 
           <hr className="border-border my-8" />
-
-          {/* Writing Section */}
-          {/* <ScrollReveal delay={0.1}>
-          <section className="py-8">
-            <h2 className="text-xl font-semibold mb-6">Writing</h2>
-            <p className="text-muted-foreground leading-relaxed">
-              I share my knowledge and experiences on{" "}
-              <a href="https://medium.com/@karan_gholap" target="_blank" rel="noopener noreferrer" className="text-foreground link-underline">Medium</a>{" "}
-              and{" "}
-              <a href="https://hashnode.com/@karangholap" target="_blank" rel="noopener noreferrer" className="text-foreground link-underline">Hashnode</a>{" "}
-              to help others improve their engineering skills. Stay tuned for more content!
-            </p>
-          </section>
-        </ScrollReveal>
-        
-        <hr className="border-border my-8" /> */}
 
           {/* Follow Me Section */}
           <ScrollReveal delay={0.1}>

@@ -1,73 +1,48 @@
-# React + TypeScript + Vite
+# Karan Gholap — Personal Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal portfolio website for **Karan Gholap** ([karangholap.com](https://karangholap.com)), built with React, TypeScript, Vite, Tailwind CSS, and Supabase.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Home** — Introduction, live "Now" activity section, skills overview, featured projects preview, and quick contact actions
+- **Projects** — Categorized web and mobile projects fetched from Supabase with deep-linked case study drawer (`?project=<slug>`)
+- **Resume** — Education, experience, certifications, and PDF download managed from Supabase
+- **Private Academy** — Dedicated overview page for Private Academy Engineering
+- **Gallery** — Casual photography gallery with masonry grid, lazy loading, keyboard/touch lightbox, and shareable deep links (`?photo=<name>`)
+- **Contact** — Validated contact form saving messages to Supabase with honeypot spam protection
+- **Support** — Support page linking to Buy Me a Coffee
+- **Admin** — Authenticated control panel (`/admin`) to manage projects, resume entries, site settings, and contact messages
+- **Command Palette (`⌘K`)** — Quick navigation, theme toggle, and email copy from anywhere on the site
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Frontend:** React 18, TypeScript, Vite, React Router, Tailwind CSS, Radix UI primitives, Framer Motion
+- **Data & Auth:** Supabase, TanStack Query
+- **Forms & Validation:** React Hook Form, Zod
+- **Deployment:** Vercel (with SPA rewrites and auto-generated sitemap on build)
 
-## Expanding the ESLint configuration
+## Local Development
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+cp .env.example .env   # add your Supabase URL and anon key
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Scripts
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Vite dev server |
+| `npm run build` | Generate `public/sitemap.xml` and build for production |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint across the repository |
+| `npm run generate:sitemap` | Regenerate `public/sitemap.xml` from `src/pages/` |
+| `npm run optimize:images` | Optimize gallery images via `scripts/optimize-images.py` |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Environment Variables
+
+See [.env.example](.env.example):
+
+- `VITE_SUPABASE_URL` — Supabase project URL
+- `VITE_SUPABASE_ANON_KEY` — Supabase publishable/anon key
